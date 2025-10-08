@@ -24,20 +24,10 @@ class _QuotesState extends State<Quotes> {
       print('---something went wrong');
     } else {
       final responseData = json.decode(response.body);
-      _quote = responseData[0]['q'].toString();
-      _authorName = responseData[0]['a'].toString();
-    }
-  }
-
-  Future<void> loadKeywordQuote() async {
-    final url = Uri.parse('https://zenquotes.io/api/quotes');
-    final response = await http.post(url);
-    if (response.statusCode >= 400) {
-      print('---something went wrong');
-    } else {
-      final responseData = json.decode(response.body);
-      _quote = responseData[0]['q'].toString();
-      _authorName = responseData[0]['a'].toString();
+      setState(() {
+        _quote = responseData[0]['q'].toString();
+        _authorName = responseData[0]['a'].toString();
+      });
     }
   }
 
@@ -54,12 +44,13 @@ class _QuotesState extends State<Quotes> {
       body: Container(
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/wooden_background.jpg'),
+            image: AssetImage('assets/background.jpg'),
             fit: BoxFit.cover,
           ),
         ),
         child: Center(
           child: Column(
+            mainAxisSize: MainAxisSize.max,
             children: [
               const Padding(
                 padding: EdgeInsets.only(top: 48),
@@ -72,93 +63,88 @@ class _QuotesState extends State<Quotes> {
                   ),
                 ),
               ),
-              const SizedBox(
-                height: 30,
-              ),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      ElevatedButton(onPressed: () {}, child: const Text('Business')),
-                      const SizedBox(
-                        width: 10,
+              Expanded(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Container(
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        color: Colors.black.withValues(alpha: 0.4),
                       ),
-                      ElevatedButton(onPressed: () {}, child: const Text('Amazing')),
-                      const SizedBox(
-                        width: 10,
+                      child: FutureBuilder(
+                        future: _loadRandQuote,
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 8.0),
+                                  child: CircularProgressIndicator(),
+                                ),
+                              ],
+                            );
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8.0,
+                                ),
+                                child: Text(
+                                  _quote,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(
+                                height: 80,
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 8.0),
+                                child: Text(
+                                  '- $_authorName',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
                       ),
-                      ElevatedButton(onPressed: () {}, child: const Text('Fitness')),
-                      const SizedBox(
-                        width: 10,
-                      ),
-                      ElevatedButton(
-                        onPressed: () {},
-                        child: const Text('Happiness'),
-                      ),
-                      const SizedBox(
-                        width: 10,
-                      ),
-                      ElevatedButton(onPressed: () {}, child: const Text('Love')),
-                    ],
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(
-                height: 30,
-              ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    color: Colors.black.withValues(alpha: 0.4),
+                padding: const EdgeInsets.only(bottom: 40.0),
+                child: ElevatedButton.icon(
+                  icon: const Icon(
+                    Icons.forward,
                   ),
-                  child: FutureBuilder(
-                    future: _loadRandQuote,
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Center(
-                          child: CircularProgressIndicator(),
-                        );
-                      }
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            _quote,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 80,),
-                          Text(
-                            '- $_authorName',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
+                  label: const Text('next'),
+                  onPressed: () async {
+                    await loadRandomQuote();
+                  },
                 ),
               ),
             ],
           ),
         ),
       ),
-      backgroundColor: Colors.transparent,
     );
   }
 }
